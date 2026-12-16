@@ -303,6 +303,8 @@ En resumen: No existe una razón universal y fija escrita en el cielo. Nosotros 
 
 ### Modelo: Tercera IA
 
+El archivo html de la realizacion del chatbot en la semana uno se encuetra en el lovable de un compañero de mi celula por lo que tengo solo las otras carpetas que corresponde al desarrollo del chatbot.
+
 **Pregunta 1: ¿Puedo comer un camello?**
 
 **Respuesta:** No, **no es habitual ni recomendable comer un camello entero** como animal vivo. Los camellos (*Camelus* spp.) son mamíferos herbívoros nativos de regiones áridas y su carne no se cultiva ni se cría para consumo en la mayoría de los lugares modernos. Sin embargo, hay algunos matices:
@@ -583,7 +585,7 @@ Verifica en · San Diego Zoo Wildlife Alliance · Jaguar · SiB Colombia · Biod
 ## Evidencia
 
 **Enivdencia 1:** Semana 1 - codigo de la version 1 de Sonic-ia de fauna.
-    ```<!-- <!doctype html> -->
+  ``` <!-- <!doctype html> -->
     <html lang="es-CO">
     <head>
     <meta charset="utf-8">
@@ -627,12 +629,13 @@ Verifica en · San Diego Zoo Wildlife Alliance · Jaguar · SiB Colombia · Biod
     .copy{z-index:1;min-width:0;padding:clamp(22px,4.1vw,60px)}
     .eyebrow{gap:9px;color:var(--hoja);font-size:.78rem;letter-spacing:.14em;font-weight:700;text-transform:uppercase}.eyebrow .icon{width:22px;height:22px}
     h1,h2,h3,p,figure{margin:0}
-    h1{font:800 clamp(3rem,5.45vw,5.15rem)/1.02 var(--titulos);letter-spacing:-.035em;margin:12px 0 9px}```
+    h1{font:800 clamp(3rem,5.45vw,5.15rem)/1.02 var(--titulos);letter-spacing:-.035em;margin:12px 0 9px}
+    ```
+
 
 **Enivdencia 1:** Semana 2 - codigo de la version 1.2 de Sonic-ia (sonic-chat-simulado.html).
 
-```
-<!doctype html>
+```<!doctype html>
 <html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e36"><title>Sonic · Conversaciones sobre fauna colombiana</title><style>
 :root{
   --selva:#153e36;--tinta:#173a33;--muted:#465b52;--papel:#fcfaee;--linea:#cbd3be;--oro:#f5c34c;
