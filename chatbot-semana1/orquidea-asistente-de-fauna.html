@@ -104,21 +104,17 @@ footer{border-top:1px solid #ffffff36;color:var(--claro);padding:18px 0;font-siz
 /* La selección se conserva aunque el puntero salga de la barra. */
 .options{min-inline-size:0}.options ul{list-style:none;margin:0;padding:0}
 .option{cursor:pointer}.option input{accent-color:var(--hoja);flex:none;width:1rem;height:1rem}
-.option:has(:checked){background:#e2ebd7}
+.option.selected{background:#e2ebd7}
 .option:focus-within{outline:2px solid var(--azul);outline-offset:-2px}
 .picked,.search-form .clear,.search-btn:not(.go-libre){display:none}
 .picked{flex:1;min-width:0;font-size:1rem;padding:5px 4px;line-height:1.3}
-.forms:has(input:checked) :is(#entrada,.go-libre){display:none}
-.forms:has(input:checked) .clear{display:grid;place-items:center;background:transparent;border:0;cursor:pointer;color:var(--hoja)}
-.forms:has(#elige-oso:checked) .picked-oso{display:block}
-.forms:has(#elige-oso:checked) .go-oso{display:flex}
-.forms:has(#elige-jaguar:checked) .picked-jaguar{display:block}
-.forms:has(#elige-jaguar:checked) .go-jaguar{display:flex}
-.forms:has(#elige-delfin:checked) .picked-delfin{display:block}
-.forms:has(#elige-delfin:checked) .go-delfin{display:flex}
+.forms.has-selection :is(#entrada,.go-libre){display:none}
+.forms.has-selection .clear{display:grid;place-items:center;background:transparent;border:0;cursor:pointer;color:var(--hoja)}
+.forms.selected-oso .picked-oso,.forms.selected-jaguar .picked-jaguar,.forms.selected-delfin .picked-delfin{display:block}
+.forms.selected-oso .go-oso,.forms.selected-jaguar .go-jaguar,.forms.selected-delfin .go-delfin{display:flex}
 
 .state[popover]{position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 32px));max-height:85vh;max-height:85dvh;overflow:auto;padding:0;color:var(--tinta);background:var(--papel);border:1px solid var(--borde);border-radius:10px;box-shadow:0 15px 60px #061d3940}
-.state[popover]:popover-open{display:block}
+.state[popover]:popover-open,.state[popover].fallback-open{display:block}
 .state[popover]::backdrop{background:#061d397d}
 .state[popover] .again,.test{font-family:inherit;cursor:pointer;border:0;background:none;padding:0;text-decoration:underline}
 .state[popover] .again{font-size:.95rem}
@@ -140,7 +136,7 @@ footer{border-top:1px solid #ffffff36;color:var(--claro);padding:18px 0;font-siz
 <p class="lead">Explora la fauna de Colombia. Toca la barra o enfócala con Tab para elegir una pregunta.</p>
 <!-- Buscar abre una ficha local con el control nativo popover de HTML.
      Una integración futura de IA puede leer la consulta y rellenar la ficha y su fuente. -->
-<form class="forms" method="dialog" aria-label="Consulta sobre fauna">
+<form class="forms" aria-label="Consulta sobre fauna">
 <div class="search-form">
 <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
 <label for="entrada" class="sr">Escribe tu pregunta sobre animales</label>
@@ -178,4 +174,115 @@ footer{border-top:1px solid #ffffff36;color:var(--claro);padding:18px 0;font-siz
 <button type="button" class="card" popovertarget="ficha-delfin" aria-label="Abrir lámina del delfín rosado"><div class="cover"><div class="art delfin" role="img" aria-label="Delfín rosado de hocico alargado que asoma entre las ondas de un río."></div><span class="habitat">Río amazónico</span></div><div class="cardfoot"><div><h3>Delfín rosado</h3><i>Inia geoffrensis</i></div><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg></div></button></div></section>
 </main>
 <footer><div class="wrap"><span>Orquídea · Enciclopedia de fauna colombiana</span><span>Inspirado en el <a href="https://chocolatesjet.com/album/">Álbum Jet</a></span></div></footer>
+
+<script>
+/* Compatibilidad del buscador y las fichas en navegadores distintos. */
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector(".forms");
+  const radios = form ? [...form.querySelectorAll('input[name="pregunta"]')] : [];
+  const labels = radios.map(radio => radio.closest(".option"));
+
+  function updateSelection() {
+    if (!form) return;
+
+    form.classList.remove(
+      "has-selection",
+      "selected-oso",
+      "selected-jaguar",
+      "selected-delfin"
+    );
+
+    labels.forEach(label => label && label.classList.remove("selected"));
+
+    const selected = radios.find(radio => radio.checked);
+    if (!selected) return;
+
+    form.classList.add("has-selection", `selected-${selected.value}`);
+    const label = selected.closest(".option");
+    if (label) label.classList.add("selected");
+  }
+
+  if (form) {
+    form.addEventListener("change", updateSelection);
+    form.addEventListener("reset", () => {
+      window.setTimeout(updateSelection, 0);
+    });
+    updateSelection();
+  }
+
+  function openPanel(panel) {
+    if (!panel) return;
+
+    // Primero se cierran otras fichas para mantener un solo panel visible.
+    document.querySelectorAll(".state[popover]").forEach(other => {
+      if (other === panel) return;
+      try {
+        if (typeof other.hidePopover === "function") other.hidePopover();
+      } catch (_) {}
+      other.classList.remove("fallback-open");
+    });
+
+    try {
+      if (typeof panel.showPopover === "function") {
+        panel.showPopover();
+        return;
+      }
+    } catch (_) {
+      // Si la API existe pero falla, se usa el modo alternativo.
+    }
+
+    panel.classList.add("fallback-open");
+    panel.setAttribute("aria-modal", "true");
+  }
+
+  function closePanel(panel) {
+    if (!panel) return;
+
+    try {
+      if (typeof panel.hidePopover === "function") {
+        panel.hidePopover();
+      }
+    } catch (_) {}
+
+    panel.classList.remove("fallback-open");
+    panel.removeAttribute("aria-modal");
+  }
+
+  // Gestiona los botones que usan popovertarget, incluso sin Popover API.
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest("[popovertarget]");
+    if (!trigger) return;
+
+    const id = trigger.getAttribute("popovertarget");
+    const panel = document.getElementById(id);
+    if (!panel) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const action = trigger.getAttribute("popovertargetaction") || "toggle";
+    const isFallbackOpen = panel.classList.contains("fallback-open");
+    let isNativeOpen = false;
+
+    try {
+      isNativeOpen = panel.matches(":popover-open");
+    } catch (_) {}
+
+    const isOpen = isFallbackOpen || isNativeOpen;
+
+    if (action === "hide" || (action === "toggle" && isOpen)) {
+      closePanel(panel);
+    } else {
+      openPanel(panel);
+    }
+  }, true);
+
+  // Escape cierra los paneles del modo alternativo.
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".state.fallback-open").forEach(closePanel);
+  });
+});
+</script>
+
 </body></html>

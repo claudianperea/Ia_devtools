@@ -34,6 +34,8 @@ El pront utilizado para crear la pagina se lo pedimos a gemini y este pront se l
 
 Su interfaz esta inspirada en las laminas de chocolatina Jet, de hay sacamos el tipo de letra, los colores y las imagenes utilizadas. la intefaz tienes una imagen de fondo, una una seccion centrada en la que esta ubicado el chat bot con una barra de busquedad y debajo de este se pueden ver laminas de algunos animales. 
 
+fecha: 18/12/2026
+se corrigue la compatibilidad con navegadores
 
 
 ## Semana 2: IA responsable desde el inicio
